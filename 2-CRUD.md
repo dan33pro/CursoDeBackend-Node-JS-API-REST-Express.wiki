@@ -400,3 +400,14 @@ app.listen(port, () => {
 ```
 
 Con esto ya estamos separando resposabilidades.
+
+## Instalación de Postman o Insomia
+
+Para probar nuestra API de forma eficiente es necesario instalar un cliente de APIs, los más populares son **Insomnia** y **Postman**.
+
+### Insomnia
+
+Como cliente para probar APIs cuenta con características muy buenas, como una interfaz limpia y sencilla, pero a la vez potente, donde podemos configurar ambientes, exportar e importar, además de soporte con GraphQL, etc.
+
+#### Instalación
+La instalación es sencilla, solo tienes que ingresar a [link](https://insomnia.rest/download) y descargar el instalador. Una vez esté descargado lo ejecutas y sigues los pasos de la instalación; en caso de Windows descarga un archivo .exe, en caso de Mac descarga un .dmg, y finalmente, en caso de Ubuntu descargas el .deb.
