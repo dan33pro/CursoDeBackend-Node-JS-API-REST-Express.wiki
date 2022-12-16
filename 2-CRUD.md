@@ -143,5 +143,75 @@ Este tipo de parámetros son opcionales y se usan principalmente para filtrar ó
 - api.example.com/products?page=1
 - api.example.com/products?limit=10&offset=0
 - api.example.com/products?region=USA
-- api.example.com/products?region=USA&brand=XYZ
+- api.example.com/products? Region=USA&brand=XYZ
 
+### Ejemplos
+
+1. Supongamos que para nuestro endpoint `/products` nos interesa devolver todos los productos o solo algunos, nuestro parámetro opcional sería `size` y se implementaría de forma similar a:
+
+```js
+app.get('/products', (req, res) => {
+  const { size } = req.query;
+  if ( parseInt(size) ) {
+    const productsR = products.slice(0, parseInt(size));
+    res.json(productsR);
+  } else {
+    res.json(products);
+  }
+});
+``` 
+
+2. Ahora para ejemplificar quememos una lista de usuarios, lo haremos usando una dependencia `faker-js/faker` de la siguiente forma:
+
+```js
+const { faker } = require('@faker-js/faker');
+let users = [];
+for (let i = 0; i < 20; i++) {
+  users.push({
+    id: i,
+    name: faker.name.firstName(),
+    phone: faker.phone.number(),
+  });
+}
+```
+
+Y en nuestro endpoint `users` nos interesa tener los query params `limit` y `offset` que trabajaremos más adelante cuando estemos haciendo paginación, por ahora, nuestro ejemplo podría ser:
+
+```js
+app.get('/users', (req, res) => {
+  const { limit, offset } = req.query;
+  if ( limit && offset ) {
+    const usersR = [];
+    const nuLimit = parseInt(limit);
+    const numOffset = parseInt(offset);
+    if ( (nuLimit + numOffset) - 1 < users.length ) {
+      for ( let i = offset; i < nuLimit + numOffset; i++ ) {
+        usersR.push(users[i]);
+      }
+    }
+    res.json(usersR);
+  } else {
+    res.json(users);
+  }
+});
+```
+
+> Podríamos hacerlo con `slice()` y obtener el mismo resultado.
+
+### Recordatorios
+
+Los endpoints específicos deben ir antes de los que son dinámicos, esto para evitar problemas, ejemplo: 
+
+```js
+app.get('/products/filter', (req, res) => {
+  res.send('Yo soy un filter');
+});
+
+app.get('/products/:id', (req, res) => {
+  const { id } = req.params;
+  const product = products.filter((product) => product.id == id);
+  res.json(product);
+});
+```
+
+> Si pusiéramos el endpoint `/products/filter`despues sería tomado como **id**.
