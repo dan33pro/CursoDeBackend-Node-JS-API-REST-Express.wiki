@@ -429,3 +429,53 @@ sudo pacman -S postman
 # Fedora
 sudo yam install postman
 ```
+
+## POST: método para crear
+
+En nuestro `products.router.js` vamos a agregar el `post` para nuestro endpoint principal, para esto agregamos:
+
+```js
+router.post('/', (req, res) => {
+  const body = req.body;
+  products.push(body);
+  res.json({
+    message: 'created',
+    data: body,
+  });
+});
+```
+
+Pero para que podamos enviar el cuerpo de la petición es necesarió agregar un **Middleware** que viene por defecto en express, para esto en nuestro `index.js` principal agregamos:
+
+```js
+app.use(express.json());
+```
+
+> Con esto ya lo podemos probar en el cliente de APIs que prefieras.
+
+### Cambio a versiones
+
+En una API es muy comun que se tenga más de un tipo cliente, por lo que es necesario dar soporte a todos, pero conforme se van haciendo cambios en la API una práctica muy recomendable es trabajar con versiones, con esto evitamos conflicto entre clientes.
+
+Para dejar paso a estos futuros cambios, en nuestro `routes/index.js` vamos hacer un pequeño cambio:
+
+1. Importamos `express`
+
+```js
+const express = require('express');
+```
+
+2. Y en nuestro método `routerApi`
+
+```js
+function routerApi(app) {
+  const router = express.Router();
+  app.use('/api/v1', router);
+  router.use('/products', productsRouter);
+  router.use('/categories', categoriesRouter);
+  router.use('/users', usersRouter);
+}
+```
+
+## PUT, PATCH y DELETE
+
