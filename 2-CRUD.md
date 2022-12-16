@@ -215,3 +215,188 @@ app.get('/products/:id', (req, res) => {
 ```
 
 > Si pusiéramos el endpoint `/products/filter`despues sería tomado como **id**.
+
+## Separación de responsabilidades con express.Router
+
+Uno de los conceptos necesarios para que nuestros proyectos sean escalables es la separación de responsabilidades, para poder seguir este patrón, vamos a crear una carpeta `routes` en ella vamos a crear un archivo `entidad.router.js` por cada entidad que tengamos y un archivo `index.js` que sera nuestro controlador.
+
+- products.router.js
+- categories.router.js
+- users.router.js
+- index.js
+
+1. En `products.router.js` quedaría de la siguiente forma:
+
+```js
+const express = require('express');
+const { faker } = require('@faker-js/faker');
+
+const router = express.Router();
+
+// Quemando productos
+let products = [];
+for (let i = 0; i < 200; i++) {
+  products.push({
+    id: i,
+    name: faker.commerce.productName(),
+    description: faker.commerce.productDescription(),
+    price: faker.commerce.price(),
+    image: faker.image.imageUrl(),
+    categoryID: Math.trunc(Math.random() * 19),
+  });
+}
+
+router.get('/', (req, res) => {
+  const { size } = req.query;
+  if (parseInt(size)) {
+    const productsR = products.slice(0, parseInt(size));
+    res.json(productsR);
+  } else {
+    res.json(products);
+  }
+});
+
+router.get('/filter', (req, res) => {
+  res.send('Yo soy un filter');
+});
+
+router.get('/:id', (req, res) => {
+  const { id } = req.params;
+  const product = products.filter((product) => product.id == id);
+  res.json(product);
+});
+
+module.exports = { router, products };
+```
+
+> No debería exportarse **products** pero lo necesitamos en `categories` así que para ejemplificar lo haremos así.
+
+2.  Para `categories.router.js` quedaría:
+
+```js
+const express = require('express');
+const { faker } = require('@faker-js/faker');
+const products = require('./products.router').products;
+
+const router = express.Router();
+
+// Quemando categorias
+let categories = [];
+for ( let i = 0; i < 20; i++ ) {
+  categories.push({
+    id: i,
+    name: faker.commerce.department(),
+  })
+}
+
+router.get('/', (req, res) => {
+  res.json(categories);
+});
+
+router.get('/:id', (req, res) => {
+  const { id } = req.params;
+  const category = categories.filter((category) => category.id == id);
+  res.json(category);
+});
+
+router.get('/:id/products', (req, res) => {
+  const categoryID = req.params.id;
+  const productsRes = products.filter(
+    (product) => product.categoryID == categoryID
+  );
+  res.json(productsRes);
+});
+
+router.get('/:categoryId/products/:productName', (req, res) => {
+  const { categoryId, productName } = req.params;
+  const productsRes = products.filter(
+    (product) => product.categoryID == categoryId && product.name == productName
+  );
+  res.json(productsRes);
+});
+
+module.exports = router;
+```
+
+3. En `users.router.js` pondríamos:
+
+```js
+const express = require('express');
+const { faker } = require('@faker-js/faker');
+
+const router = express.Router();
+
+// Quemando usuarios
+let users = [];
+for (let i = 0; i < 20; i++) {
+  users.push({
+    id: i,
+    name: faker.name.firstName(),
+    phone: faker.phone.number(),
+  });
+}
+
+router.get('/', (req, res) => {
+  const { limit, offset } = req.query;
+  if ( limit && offset ) {
+    const usersR = [];
+    const nuLimit = parseInt(limit);
+    const numOffset = parseInt(offset);
+    if ( (nuLimit + numOffset) - 1 < users.length ) {
+      for ( let i = offset; i < nuLimit + numOffset; i++ ) {
+        usersR.push(users[i]);
+      }
+    }
+    res.json(usersR);
+  } else {
+    res.json(users);
+  }
+});
+
+module.exports = router;
+```
+
+4. Y en nuestro `routes/index.js` nuestro controlador:
+
+```js
+const productsRouter = require('./products.router').router;
+const categoriesRouter = require('./categories.router');
+const usersRouter = require('./users.router');
+
+function routerApi(app) {
+  app.use('/products', productsRouter);
+  app.use('/categories', categoriesRouter);
+  app.use('/users', usersRouter);
+}
+
+module.exports = routerApi;
+```
+
+> Como se nota los endpoints dentro de cada archivo `.router.js` se omite la entidad, ya que esta va dentro del archivo `routes/index.js`
+
+5. Por último, en nuestro `index.js` quedaría así:
+
+```js
+const express = require('express');
+const routerApi = require('./routes');
+
+const app = express();
+const port = 3000;
+
+app.get('/', (req, res) => {
+  res.send('<h1>Este es mi server en Express</h1>');
+});
+
+app.get('/new-route', (req, res) => {
+  res.send('<h1>Esta es mi nueva ruta</h1>');
+});
+
+routerApi(app);
+
+app.listen(port, () => {
+  console.log('Corrinedo en: http://localhost:' + port);
+});
+
+```
+
+Con esto ya estamos separando resposabilidades.
