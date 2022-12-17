@@ -479,3 +479,115 @@ function routerApi(app) {
 
 ## PUT, PATCH y DELETE
 
+Para ejemplificar estas peticiones vamos a agregarlas a `products.router.js`, como recordaran por estándar `put` actualiza recibiendo todas las propiedades, por lo que quedaría:
+
+```js
+router.put('/:id', (req, res) => {
+  const { id } = req.params;
+  const body = req.body;
+
+  products = products.map((product) => {
+    if ( product.id == id ) {
+      return body;
+    }
+    return product;
+  });
+
+  res.json({
+    message: 'update',
+    data: body,
+  });
+});
+```
+
+En cambio `patch` actualiza recibiendo información parcial:
+
+```js
+router.patch('/:id', (req, res) => {
+  const { id } = req.params;
+  const body = req.body;
+
+  products = products.map((product) => {
+    if ( product.id == id ) {
+      return {
+        ...product,
+        ...body,
+      };
+    }
+    return product;
+  });
+
+  res.json({
+    message: 'update',
+    data: body,
+  });
+});
+```
+
+En cuanto a `delete` es similar, pero la petición no recibe un cuerpo, sería:
+
+```js
+router.delete('/:id', (req, res) => {
+  const { id } = req.params;
+
+  products = products.filter((product) => product.id != id);
+
+  res.json({
+    message: 'deleted',
+    id,
+  });
+});
+```
+
+> Claramente para ejemplificar venimos trabajando con información en memoria, ya que no contamos con una base de datos, en el siguiente repo, si conectaremos nuestra API a una.
+
+## Códigos de estado o HTTP response status codes
+
+Códigos de estado de respuesta HTTP
+Los códigos de estado de respuesta HTTP indican si se ha completado satisfactoriamente una solicitud HTTP específica. Las respuestas se agrupan en cinco clases:
+
+Respuestas informativas (100–199),
+Respuestas satisfactorias (200–299),
+Redirecciones (300–399),
+Errores de los clientes (400–499),
+y errores de los servidores (500–599).
+Los códigos de estado se definen en la sección 10 de[RFC 2616](https://tools.ietf.org/html/rfc2616#section-10). Puedes obtener las especificaciones actualizadas en [RFC 7231.](https://tools.ietf.org/html/rfc7231#section-6.5.1)
+
+> Información tomada de [mozilla](https://developer.mozilla.org/es/docs/Web/HTTP/Status)
+
+### Implementación básica
+
+Tomando como ejemplo `products.router.js` un caso sería:
+
+```js
+router.get('/:id', (req, res) => {
+  const { id } = req.params;
+  const product = products.filter((product) => product.id == id);
+  if ( product.length == 0 ) {
+    res.status(404).json({
+      message: 'not found',
+    });
+  } else {
+    res.status(200).json(product);
+  }
+});
+```
+
+> Por defecto se envía 200
+
+Otro ejemplo sería el de nuestro `POST` que se vería así:
+
+```js
+router.post('/', (req, res) => {
+  const body = req.body;
+  products.push(body);
+  res.status(201).json({
+    message: 'created',
+    data: body,
+  });
+});
+```
+
+De forma similar para las demás peticiones en cada uno de los `.router.js`
+
+
