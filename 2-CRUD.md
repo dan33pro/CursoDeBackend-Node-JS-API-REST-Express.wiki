@@ -546,11 +546,12 @@ router.delete('/:id', (req, res) => {
 Códigos de estado de respuesta HTTP
 Los códigos de estado de respuesta HTTP indican si se ha completado satisfactoriamente una solicitud HTTP específica. Las respuestas se agrupan en cinco clases:
 
-Respuestas informativas (100–199),
-Respuestas satisfactorias (200–299),
-Redirecciones (300–399),
-Errores de los clientes (400–499),
-y errores de los servidores (500–599).
+- Respuestas informativas (100–199),
+- Respuestas satisfactorias (200–299),
+- Redirecciones (300–399),
+- Errores de los clientes (400–499),
+- Errores de los servidores (500–599).
+
 Los códigos de estado se definen en la sección 10 de[RFC 2616](https://tools.ietf.org/html/rfc2616#section-10). Puedes obtener las especificaciones actualizadas en [RFC 7231.](https://tools.ietf.org/html/rfc7231#section-6.5.1)
 
 > Información tomada de [mozilla](https://developer.mozilla.org/es/docs/Web/HTTP/Status)
