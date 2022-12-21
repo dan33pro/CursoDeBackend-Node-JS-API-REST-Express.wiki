@@ -74,7 +74,7 @@ class ProductsService {
   }
 
   update(id, body) {
-    const index = this.products.findIndex(product => product.id = id);
+    const index = this.products.findIndex(product => product.id === id);
     if ( index != -1 ) {
       this.products[index] = {
         id,
@@ -111,7 +111,7 @@ class ProductsService {
 
 const service = new ProductsService();
 
-module.exports = service;
+module. Exports = service;
 ```
 
 > No exporte la clase por que tiene que existir una relación entre los productos y las categorías, por lo que si lo hiciera tendríamos dos instancias en cada router o sería necesario compartirla entre ellos.
