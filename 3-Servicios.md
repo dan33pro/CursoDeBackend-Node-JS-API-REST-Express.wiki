@@ -35,11 +35,26 @@ class ProductsService {
   }
 
   create(product) {
-    this.products.push(product);
+    const { name, description, price, image, categoryID } = product;
+    const newProduct = {
+      id: faker.datatype.uuid(),
+      name,
+      description,
+      price,
+      image,
+      categoryID,
+    };
+
+    this.products.push(newProduct);
+    return newProduct;
   }
 
   find() {
     return this.products;
+  }
+
+  findWithSize(size) {
+    return this.products.slice(0, parseInt(size));
   }
 
   findOne(id) {
@@ -59,48 +74,38 @@ class ProductsService {
   }
 
   update(id, body) {
-    let semaforo = false;
-
-    this.products = this.products.map((product) => {
-      if (product.id == id) {
-        semaforo = true;
-        return body;
-      }
-      return product;
-    });
-
-    return semaforo;
+    const index = this.products.findIndex(product => product.id = id);
+    if ( index != -1 ) {
+      this.products[index] = {
+        id,
+        ...body,
+      };
+      return this.products[index];
+    }
+    return undefined;
   }
 
-  partialUpdate(id, body) {
-    let semaforo = false;
-
-    this.products = this.products.map((product) => {
-      if (product.id == id) {
-        semaforo = true;
-        return {
-          ...product,
-          ...body,
-        };
+  partialUpdate(id, change) {
+    const index = this.products.findIndex(product => product.id === id);
+    if ( index != -1 ) {
+      const antes = this.products[index];
+      this.products[index] = {
+        ...antes,
+        ...change,
       }
-      return product;
-    });
+      return this.products[index];
+    }
 
-    return semaforo;
+    return undefined;
   }
 
   delete(id) {
-    let semaforo = false;
-
-    this.products = this.products.filter((product) => {
-      if (product.id != id) {
-        return product;
-      } else {
-        semaforo = true;
-      }
-    });
-
-    return semaforo;
+    const index = this.products.findIndex(product => product.id === id);
+    if ( index != -1 ) {
+      this.products.splice(index, 1);
+      return { id };
+    }
+    return undefined;
   }
 }
 
