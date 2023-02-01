@@ -91,3 +91,48 @@ router.get('/', async (req, res, next) => {
   }
 });
 ```
+
+## Manejo de errores con Boom
+
+1. Comenzamos instalando el paquete:
+```npm
+npm i @hapi/boom
+```
+
+2. La importamos en cada archivo `.service` que lo necesite:
+```js
+const boom = require('@hapi/boom');
+```
+
+3. Para cada método que pueda mandar un error deberíamos implementar este paquete, ya que nos permite manejar los errores con middlewares y un buen status code, naturalmente podríamos hacerlo de forma tradicional pero acabaríamos repitiendo lienas de codigo innecesarias. Un ejemplo de su uso podría ser en `products.service.js`:
+```js
+async findOne(id) {
+  const product = this.products.find((product) => product.id == id);
+  if ( product.isBlock ) {
+    throw boom.conflict('product is block');
+  }
+  if ( product ) {
+    return product;
+  }
+  throw boom.notFound('product not found');
+}
+```
+4. Para nuestro middleware podríamos agregar el siguiente en nuestro `error.hendler.js`:
+```js
+function boomErrorHandler(err, req, res, next) {
+    if ( err.isBoom ) {
+        const { output } = err;
+        res.status(output.statusCode).json(output.payload);
+    }
+    next(err);
+}
+``` 
+
+> No olvides exportarlo y agregarlo en el lugar correcto en nuestro `index.js` de la raíz.
+
+```js
+app.use(logErrors);
+app.use(boomErrorHandler);
+app.use(errorHandler);
+```
+5. Recuerda que para los métodos que representan una petición en cada `.router` donde podamos devolver un error, debemos agregar el argumento `next` y usarlo junto con `trycatch`.
