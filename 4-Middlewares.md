@@ -136,3 +136,57 @@ app.use(boomErrorHandler);
 app.use(errorHandler);
 ```
 5. Recuerda que para los métodos que representan una petición en cada `.router` donde podamos devolver un error, debemos agregar el argumento `next` y usarlo junto con `trycatch`.
+
+## Validación de datos con Joi
+
+1. Instalamos la librería Joi  que nos facilitara la validación de datos.
+```npm
+npm i joi
+```
+
+2. Ahora vamos a crear un Schema para algun objeto que necesitemos, en el caso de un e-commerce un producto, para esto creamos un directorio en la raíz con nombre `schemas` y un archivo dentro `product.schema.js`:
+
+```js
+const Joi = require('joi');
+
+const id = Joi.string().uuid();
+const name = Joi.string().alphanum().min(3).max(15);
+const price = Joi.number().integer().min(10);
+
+const createProductSchema = Joi.object({
+    name: name.required(),
+    price: price.required(),
+});
+
+const updateProductSchema = Joi.object({
+    name: name,
+    price: price,
+});
+
+const getProductSchema = Joi.object({
+    id: id.required(),
+});
+
+module.exports = { createProductSchema, updateProductSchema, getProductSchema };
+``` 
+
+Es recomendable separar los atributos antes para poder reusarlos donde sean requeridos o no, y para nuestro `get` aunque es solo un atributo para el objeto también recomendable dejarlo de esta forma.
+
+3. También debemos crear un `middleware` para esta tarea de validación, para esto creamos un archivo en nuestro directorio `middlewares` con nombre `validator.handler.js`, este **middleware** sera dinámico, así que no recibirá los parámetros convencionales directamente sino que usara un closure para esto:
+
+```js
+const boom = require('@hapi/boom');
+
+function validatorHandler(schema, property) {
+    return (req, res, next) => {
+        const data = req[property];
+        const { error } = schema.validate(data);
+        if ( error ) {
+            next(boom.badRequest(error));
+        }
+        next();
+    };
+}
+
+module.exports = validatorHandler;
+```
