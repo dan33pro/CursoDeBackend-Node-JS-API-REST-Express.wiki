@@ -268,3 +268,5 @@ A continuación te compartiré una lista de los middlewares más populares en Ex
 - **Passport**: Passport es un middleware que nos permite establecer diferentes estrategias de autenticación a nuestras aplicaciones. [consulte aquí](https://github.com/jaredhanson/passport)
 
 > Si quieres descubrir más puedes [consultar aquí](http://expressjs.com/en/resources/middleware.html)
+
+Recordatorio, revisar como usar `Swagger` para documentar EndPoints
