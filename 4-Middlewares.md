@@ -150,17 +150,26 @@ npm i joi
 const Joi = require('joi');
 
 const id = Joi.string().uuid();
-const name = Joi.string().alphanum().min(3).max(15);
+const name = Joi.string().min(3).max(15);
 const price = Joi.number().integer().min(10);
+const description = Joi.string().min(20).max(500);
+const image = Joi.string().uri();
+const categoryID = Joi.number().integer().min(1).max(20);
 
 const createProductSchema = Joi.object({
     name: name.required(),
+    description: description.required(),
     price: price.required(),
+    image: image.required(),
+    categoryID: categoryID.required(),
 });
 
 const updateProductSchema = Joi.object({
     name: name,
+    description: description,
     price: price,
+    image: image,
+    categoryID: categoryID,
 });
 
 const getProductSchema = Joi.object({
@@ -190,3 +199,59 @@ function validatorHandler(schema, property) {
 
 module.exports = validatorHandler;
 ```
+
+En este caso nuestro `validatorHandler` recibe el `schema` y `property` el primero para saber cuales son los criterios de validación y el segundo para saber de donde obtener la información, ya que está varía de lugar dependiendo el tipo de petición http, puede venir en body, en params, query, etc.  
+
+Una opción que tenemos es mandar todos los errores en conjunto si hay más de uno en nuestra validación, para esto pasamos un objeto con la propiedad `abortEarly` en `false` como parametro en nuestro `schema.validate`
+
+```js
+const boom = require('@hapi/boom');
+
+function validatorHandler(schema, property) {
+    return (req, res, next) => {
+        const data = req[property];
+        const { error } = schema.validate(data, { abortEarly: false });
+        if ( error ) {
+            next(boom.badRequest(error));
+        }
+        next();
+    };
+}
+
+module.exports = validatorHandler;
+```
+
+4. En el caso de los otros middlewares que se podían usar desde nuestro `index.js` principal, en este al tener que pasar nuestro `schema` y nuestra `property`, lo tenemos que usar desde nuestro `.router.js` donde en se implementa en cada path dependiendo la necesidad, ejemplo:
+
+```js
+router.post(
+  '/',
+  validatorHandler(createProductSchema, 'body'),
+  async (req, res) => {
+    const body = req.body;
+    const respuesta = await service.create(body);
+    res.status(201).json(respuesta);
+  }
+);
+
+router.put(
+  '/:id',
+  validatorHandler(getProductSchema, 'params'),
+  validatorHandler(updateProductSchema, 'body'),
+  async (req, res, next) => {
+    try {
+      const { id } = req.params;
+      const body = req.body;
+      const product = await service.update(id, body);
+
+      res.json({
+        message: 'update',
+        data: product,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+);
+```
+> Note que se puede usar más de uno.
