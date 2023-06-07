@@ -95,3 +95,5 @@ const port = process.env.PORT || 3000;
     ]
 }
 ```
+
+Subimos cambios a main y ya esta en nuestro entorno de producción.
